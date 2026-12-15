@@ -21,6 +21,11 @@ label{display:block;font-weight:700;margin:10px 0 6px;text-align:left}input,sele
 .eyebrow{font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#8E3B8F;margin:6px 0}.tl p{margin:4px 0 0}
 .ta{width:100%;height:60vh;font-size:14px;padding:12px;border-radius:12px;border:2px solid #C9CEFF}.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#2A2C4F;color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;z-index:9}
 .scroll{overflow-x:auto;background:#fff;border-radius:14px;border:2px solid #DDE1FF}table{border-collapse:collapse;width:100%;min-width:640px}th{background:#2A2C4F;color:#fff;text-align:left;padding:10px;font-size:14px}td{padding:10px;border-bottom:1px solid #EEF0FF;font-size:15px;vertical-align:top}.hide{visibility:hidden}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}.steps span{font-size:12px;font-weight:700;padding:4px 9px;border-radius:999px;background:#fff;color:#5E6180;border:1.5px solid #DDE1FF}.steps .sdone{background:#DDE1FF;color:#2A2C4F}.steps .snow{background:#2A2C4F;color:#fff;border-color:#2A2C4F}
+.ta2{width:100%;min-height:120px;font-size:17px;line-height:1.4;padding:12px;border-radius:12px;border:2px solid #C9CEFF;font-family:inherit;color:#2A2C4F}
+.pill{display:inline-block;font-size:14px;font-weight:700;border-radius:12px;padding:8px 12px;margin:4px 0}.pill.good{background:#DDE1FF}.pill.miss{background:#FFE8F0}
+.score{font-size:18px;margin:12px 0}.score-card{background:#fff}.pv{display:block;width:100%;max-height:320px;object-fit:contain;border-radius:12px;margin:10px 0;background:#EEF0FF}
+.how{margin:0;padding-left:22px}.how li{margin-bottom:8px;line-height:1.45}input[type=file]{font-size:16px;padding:10px}tr.click{cursor:pointer}tr.click:hover td{background:#F6F6FF}
 </style></head><body><div id="app"></div>
 <script>
 // Daily check-ins. d = unlock date, stage = baby's stage, k = kind (choice | quiz)
@@ -106,6 +111,32 @@ const TEMPS = [
  {n:'Slow-to-warm', d:'Cautious with new people and places; warms up with time.', fx:{trust:-3,indep:-3}},
  {n:'Difficult', d:'Intense reactions, irregular sleep, upset by change.', fx:{trust:-5,esteem:-5}} ];
 
+// Rigor layer: explanation keywords (kw), the term students must use (term), and an AP-style concept check (cc)
+const RIGOR = {
+ c01:{term:'secure attachment', kw:['attach','secure','responsive','ainsworth','trust','base'], cc:{q:'In Ainsworth’s Strange Situation, a securely attached infant is most likely to…', o:['explore with the caregiver nearby, get upset when they leave and be comforted quickly on return','ignore the caregiver when they leave and return','cling and refuse to explore, then stay upset after the caregiver returns','act confused, freezing or moving toward and away from the caregiver'], a:0}},
+ c02:{term:'reflex', kw:['reflex','rooting','inborn','innate','unlearned','automatic'], cc:null},
+ c03:{term:'stranger anxiety', kw:['stranger','anxiety','secure base','attach','familiar'], cc:{q:'Stranger anxiety typically appears at about 8–9 months because infants can now…', o:['form schemas for familiar faces and notice unfamiliar ones','use formal operational thinking','understand conservation','speak in two-word sentences'], a:0}},
+ c04:{term:'object permanence', kw:['object permanence','permanence','sensorimotor','piaget','out of sight'], cc:null},
+ c05:{term:'babbling', kw:['babbl','serve','return','language','vocabulary','telegraphic','one-word','input'], cc:{q:'A 4-month-old who produces sounds from many languages, including ones not spoken at home, is in the…', o:['babbling stage','one-word stage','two-word (telegraphic) stage','critical period for grammar'], a:0}},
+ c06:{term:'scaffolding', kw:['scaffold','zone of proximal','zpd','vygotsky','autonomy','erikson','shame','doubt'], cc:{q:'Vygotsky’s zone of proximal development is the gap between…', o:['what a child can do alone and what they can do with help','the sensorimotor and preoperational stages','a child’s mental age and chronological age','what a child knows and what they will forget'], a:0}},
+ c07:{term:'authoritative', kw:['authoritative','authoritarian','permissive','uninvolved','neglectful','baumrind','warmth','demand','reinforce'], cc:{q:'Which parenting style is linked to the highest self-esteem and social competence in children?', o:['Authoritative','Authoritarian','Permissive','Uninvolved'], a:0}},
+ c08:{term:'gender role', kw:['gender role','socializ','gender','social learning','model','stereotyp','typing'], cc:{q:'A child learns that “boys don’t cry” by watching how adults react to crying brothers and cousins. This best illustrates…', o:['gender-role socialization through observational learning','gender identity determined by chromosomes','a critical period for language','conservation'], a:0}},
+ c09:{term:'conservation', kw:['conservation','conserve','preoperational','concrete operational','piaget','centration'], cc:null},
+ c10:{term:'industry vs. inferiority', kw:['industry','inferiority','erikson','competence','psychosocial'], cc:{q:'According to Erikson, the main challenge for children ages 6–12 is…', o:['industry vs. inferiority','trust vs. mistrust','identity vs. role confusion','autonomy vs. shame and doubt'], a:0}},
+ c11:{term:'regression', kw:['regress','stress','secure','attach','sibling','adjust'], cc:{q:'Under stress, a 5-year-old returns to thumb-sucking she had outgrown. Psychologists call this…', o:['regression','habituation','conservation','assimilation'], a:0}},
+ c12:{term:'personal fable', kw:['personal fable','fable','invulnerab','imaginary audience','egocentrism','adolescent'], cc:null},
+ c13:{term:'identity achievement', kw:['identity','achievement','foreclosure','diffusion','moratorium','marcia','explor','commit'], cc:{q:'A teen who is actively exploring career options but hasn’t committed to one is in Marcia’s…', o:['moratorium','foreclosure','diffusion','achievement'], a:0}}
+};
+// Sock missions: one per class day. Photos of the SOCK only (no faces).
+const MISSIONS = [
+ {id:'m1', d:'2026-12-16', title:'Reflex demo', mod:'3.2', how:['With a partner, act out ONE newborn reflex with your sock baby: rooting (turn toward a touch on the cheek), grasping (curl around a finger) or Moro (startle, arms out).','Take a photo of the reflex in action.','Caption: name the reflex and say what it does for a newborn.'], kw:['rooting','grasp','moro','startle','babinski','reflex']},
+ {id:'m2', d:'2026-12-17', title:'Peekaboo test', mod:'3.4', how:['Hide a small object under a cup or cloth while your sock baby “watches.”','Photo: your sock baby finding (or failing to find) the object.','Caption: does your baby have object permanence yet? Which Piaget stage is this?'], kw:['object permanence','permanence','sensorimotor','piaget']},
+ {id:'m3', d:'2026-12-18', title:'Scaffold a skill', mod:'3.4', how:['Teach your sock baby a skill just beyond what it can do alone: stacking blocks, holding a crayon, turning a page.','Photo: you giving just enough help (hand-over-hand, pointing).','Caption: explain how you scaffolded inside the zone of proximal development.'], kw:['scaffold','zone of proximal','zpd','vygotsky']},
+ {id:'m4', d:'2026-12-21', title:'Strange Situation', mod:'3.6', how:['With two partners (one plays the stranger), run the Strange Situation: parent and baby play, parent leaves, stranger enters, parent returns.','Act out the reunion the way YOUR baby would, based on its Trust & attachment stat (the app tells you below).','Photo: the reunion. Caption: name the attachment style and one behavior that shows it.'], kw:['secure','insecure','avoidant','anxious','ambivalent','resistant','disorganized','attach'], strange:true},
+ {id:'m5', d:'2026-12-22', title:'Homework time', mod:'3.6', how:['Set up your sock baby “doing schoolwork” (a tiny worksheet, a pencil).','Photo: your baby working, or celebrating finishing.','Caption: which Erikson stage is your baby in, and did it lean toward industry or inferiority? Why?'], kw:['industry','inferiority','erikson']},
+ {id:'m6', d:'2026-12-23', title:'Future me', mod:'3.6', how:['Dress or pose your teen sock baby as the adult it might become (a job, a team, a passion).','Photo: future-you sock.','Caption: which Marcia identity status is your teen in right now? Explain with one choice you made.'], kw:['achievement','foreclosure','diffusion','moratorium','marcia','identity']}
+];
+
 const SB_URL = 'https://ikfszridrtqzvyrkstny.supabase.co';
 const SB_KEY = 'sb_publishable_M-rhtjwe24qvshtvsDK3EQ_Nx7tiFyX';
 const STATS = [['trust','Trust & attachment','Responsive care builds a secure base (3.6)','#5A6DFF'],['lang','Language','Serve-and-return talk grows vocabulary (3.5)','#7B88FF'],['indep','Independence','Autonomy and initiative (Erikson, 3.6)','#E2669A'],['think','Thinking skills','Piaget’s stages and scaffolding (3.4)','#8E3B8F'],['esteem','Self-esteem','Warmth and parenting style (3.6)','#C2477F']];
@@ -180,17 +211,18 @@ function setup(step = 0, tmp = {}) {
 }
 
 // ---------- helpers
-function stageNow() { const today = todayKey(); let st = 'Not born yet'; for (const c of CHECKINS) if (c.d <= today) st = c.stage; if (today >= '2026-12-24') st = 'Adult'; return st; }
+function stageNow() { const today = todayKey(); let st = 'Arrives ' + fmtDay(CHECKINS[0].d); for (const c of CHECKINS) if (c.d <= today) st = c.stage; if (today >= '2026-12-24') st = 'Adult'; return st; }
 function style() { const w = S.warmth, d = S.demand; return w >= 50 ? (d >= 50 ? 'Authoritative' : 'Permissive') : (d >= 50 ? 'Authoritarian' : 'Uninvolved'); }
-function allDone() { return CHECKINS.every(c => S.done[c.id]); }
+function allDone() { return CHECKINS.every(c => complete(c)); }
 
 // ---------- home
 function home() {
   const today = todayKey(), stage = stageNow(), si = STAGES.indexOf(stage);
-  const due = CHECKINS.filter(c => c.d <= today && !S.done[c.id]).length;
+  const due = CHECKINS.filter(c => c.d <= today && !complete(c)).length + MISSIONS.filter(m => m.d <= today && !(S.missions || {})[m.id]).length;
+  const [tp, tm] = totalScore();
   const items = CHECKINS.map(c => {
-    const done = S.done[c.id], open = c.d <= today;
-    const tag = done ? '<span class="tag ok">Done</span>' : open ? '<span class="tag due">Ready</span>' : `<span class="tag lock">${fmtDay(c.d)}</span>`;
+    const done = complete(c), open = c.d <= today, part = S.done[c.id] && !done;
+    const tag = done ? `<span class="tag ok">${ciScore(c)[0]}/${ciScore(c)[1]}</span>` : part ? '<span class="tag due">Finish</span>' : open ? '<span class="tag due">Ready</span>' : `<span class="tag lock">${fmtDay(c.d)}</span>`;
     return `<button class="item ${open && !done ? 'ready' : ''}" ${open ? `data-c="${c.id}"` : 'disabled'}><span><b>${esc(c.event ? 'Event card' : c.k === 'quiz' ? 'Mini-test' : c.stage)}</b><br><span class="small muted">${esc(c.mod)}</span></span>${tag}</button>`;
   }).join('');
   const bars = STATS.map(([k, n, c, col]) => `<div class="stat"><div class="row between"><b>${n}</b><span class="muted">${S.stats[k]}</span></div><div class="bar"><div style="width:${S.stats[k]}%;background:${col}"></div></div><div class="small muted">${c}</div></div>`).join('');
@@ -199,49 +231,124 @@ function home() {
   <div class="wrap">
   <div class="card baby"><div>${sock(96)}</div><div><h1>${esc(S.name)}</h1><p><b>${esc(stage)}</b></p><p class="small muted">Temperament: ${esc(S.temp)}<br>Gene card: ${esc(S.gene)}</p></div></div>
   <div class="strip">${strip}</div>
-  ${allDone() ? `<button class="btn pinkb" id="end">See ${esc(S.name)} at age 30</button>` : `<p class="callout">${due ? `<b>${due} check-in${due > 1 ? 's' : ''} ready.</b> Tap one below.` : 'All caught up! Come back on the next class day.'}</p>`}
+  ${allDone() ? `<button class="btn pinkb" id="end">See ${esc(S.name)} at age 30</button>` : `<p class="callout">${due ? `<b>${due} task${due > 1 ? 's' : ''} ready.</b> Tap one below.` : 'All caught up! Come back on the next class day.'}</p>`}
+  <div class="card score-card"><div class="row between"><b>Mastery score</b><b>${tp} / ${tm}</b></div><div class="bar"><div style="width:${Math.round(100 * tp / tm)}%;background:#2A2C4F"></div></div><p class="small muted">Points for predictions, explanations, concept checks, mini-tests and sock missions.</p></div>
   <h2>Check-ins</h2><div class="list">${items}</div>
+  <h2>Sock missions</h2><div class="list">${MISSIONS.map(m => { const d = (S.missions || {})[m.id], open = m.d <= today; return `<button class="item ${open && !d ? 'ready' : ''}" ${open ? `data-m="${m.id}"` : 'disabled'}><span><b>${esc(m.title)}</b><br><span class="small muted">Photo mission • ${esc(m.mod)}</span></span>${d ? `<span class="tag ok">${msScore(m)[0]}/3</span>` : open ? '<span class="tag due">Ready</span>' : `<span class="tag lock">${fmtDay(m.d)}</span>`}</button>`; }).join('')}</div>
   <h2>How ${esc(S.name)} is developing</h2><div class="card">${bars}</div>
   <h2>Your parenting style</h2><div class="card"><div class="grid2"><div class="q ${style() === 'Authoritarian' ? 'on' : ''}">Authoritarian</div><div class="q ${style() === 'Authoritative' ? 'on' : ''}">Authoritative</div><div class="q ${style() === 'Uninvolved' ? 'on' : ''}">Uninvolved</div><div class="q ${style() === 'Permissive' ? 'on' : ''}">Permissive</div></div>
   <p class="small muted">Top row = more rules and demands. Right column = more warmth. Warmth ${S.warmth} • Demands ${S.demand}</p></div>
   <div class="row gap"><button class="btn ghost" id="tl">Life timeline</button><button class="btn ghost" id="bk">Copy for Baby Book</button></div>
   <p class="small muted center" id="saveMsg">${esc(saveMsg)}</p></div>`);
   document.querySelectorAll('[data-c]').forEach(b => b.onclick = () => checkin(b.dataset.c));
+  document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => mission(b.dataset.m));
   $('#out').onclick = () => { store.del('sb_sess'); sess = null; S = null; demo = false; showLogin(); };
   $('#tl').onclick = timeline; $('#bk').onclick = copyBook;
   const e = $('#end'); if (e) e.onclick = ending;
 }
 
-// ---------- check-in
+// ---------- scoring
+function perm(n, key) { let h = 2166136261; for (const ch of key) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } const p = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { h = (Math.imul(h, 1103515245) + 12345) >>> 0; const j = h % (i + 1); [p[i], p[j]] = [p[j], p[i]]; } return p; }
+const words = t => (String(t || '').trim().match(/\S+/g) || []).length;
+const expScore = (t, kw) => words(t) < 12 ? 0 : 1 + (kw.some(k => String(t).toLowerCase().includes(k)) ? 1 : 0);
+function bigStat(o) { let best = null, v = -1; for (const k in o.fx) if (k in S.stats && Math.abs(o.fx[k]) > v) { v = Math.abs(o.fx[k]); best = k; } return best; }
+function complete(c) { const r = S.done[c.id]; if (!r || r.exp === undefined) return false; return c.k === 'quiz' || !RIGOR[c.id].cc || r.cc !== undefined; }
+function ciScore(c) { const r = S.done[c.id] || {}, R = RIGOR[c.id]; let p = 0, m = 0;
+  if (c.k === 'quiz') { m = 4; if (r.i !== undefined && c.opts[r.i].ok) p += 2; }
+  else { m = 3 + (R.cc ? 2 : 0); if (r.pred && r.pred === bigStat(c.opts[r.i])) p += 1; if (R.cc && r.cc === R.cc.a) p += 2; }
+  if (r.es) p += r.es; return [p, m]; }
+function msScore(m) { const r = (S.missions || {})[m.id]; if (!r) return [0, 3]; return [(r.photo ? 2 : 0) + (r.cap && m.kw.some(k => r.cap.toLowerCase().includes(k)) ? 1 : 0), 3]; }
+function totalScore() { let p = 0, m = 0; for (const c of CHECKINS) { const [a, b] = ciScore(c); p += a; m += b; } for (const x of MISSIONS) { const [a, b] = msScore(x); p += a; m += b; } return [p, m]; }
+
+// ---------- check-in (choose → predict → explain → reveal → concept check)
 function checkin(id) {
-  const c = CHECKINS.find(x => x.id === id), done = S.done[id];
-  const opts = c.opts.map((o, i) => `<button class="opt" data-i="${i}" ${done ? 'disabled' : ''}><b>${'ABCD'[i]}</b> ${esc(fill(o.t))}</button>`).join('');
-  view(`<header class="top"><button class="link light" id="back">‹ Back</button><div class="small">${esc(c.mod)}</div></header>
-  <div class="wrap"><p class="eyebrow">${esc(c.event ? 'Event card' : c.k === 'quiz' ? 'Mini-test' : c.stage)}</p><h2 class="qtext">${esc(fill(c.q))}</h2><div class="list">${opts}</div><div id="fb">${done ? result(c, done.i) : ''}</div></div>`);
-  $('#back').onclick = home;
-  if (!done) document.querySelectorAll('.opt').forEach(b => b.onclick = () => choose(c, +b.dataset.i));
+  const c = CHECKINS.find(x => x.id === id), R = RIGOR[id]; const r = S.done[id];
+  const head = `<header class="top"><button class="link light" id="back">‹ Back</button><div class="small">${esc(c.mod)}</div></header>`;
+  const scene = `<p class="eyebrow">${esc(c.event ? 'Event card' : c.k === 'quiz' ? 'Mini-test' : c.stage)}</p><h2 class="qtext">${esc(fill(c.q))}</h2>`;
+  const ord = c.k === 'quiz' ? perm(c.opts.length, (sess.id || '') + c.id) : [...c.opts.keys()];
+  const picked = r ? `<div class="opt picked"><b>${'ABCD'[ord.indexOf(r.i)]}</b> ${esc(fill(c.opts[r.i].t))}</div>` : '';
+  const steps = (n) => `<div class="steps">${(c.k === 'quiz' ? ['Answer', 'Explain', 'Result'] : ['Choose', 'Predict', 'Explain', 'Result', 'Concept check']).map((s, i) => `<span class="${i < n ? 'sdone' : i === n ? 'snow' : ''}">${s}</span>`).join('')}</div>`;
+  if (!r) {
+    view(`${head}<div class="wrap">${steps(0)}${scene}<p class="small muted">Read every choice first. Your answer is final.</p><div class="list">${ord.map((i, pos) => `<button class="opt" data-i="${i}"><b>${'ABCD'[pos]}</b> ${esc(fill(c.opts[i].t))}</button>`).join('')}</div></div>`);
+    $('#back').onclick = home;
+    document.querySelectorAll('.opt').forEach(b => b.onclick = async () => { const i = +b.dataset.i; S.done[id] = { i, at: todayKey() }; await save();
+      if (!demo) rpc('student_answer', { p_id: sess.id, p_pin: sess.pin, p_day: CHECKINS.indexOf(c) + 1, p_scenario: c.id, p_choice: 'ABCD'[i] }).catch(() => {});
+      checkin(id); });
+    return;
+  }
+  if (c.k !== 'quiz' && !r.pred) {
+    view(`${head}<div class="wrap">${steps(1)}${scene}${picked}<div class="card peri"><h3>Predict before you see what happens</h3><p>Which of ${esc(S.name)}’s stats will change the MOST because of your choice?</p></div><div class="list">${STATS.map(([k, n]) => `<button class="opt" data-k="${k}">${n}</button>`).join('')}</div></div>`);
+    $('#back').onclick = home;
+    document.querySelectorAll('[data-k]').forEach(b => b.onclick = async () => { r.pred = b.dataset.k; await save(); checkin(id); });
+    return;
+  }
+  if (r.exp === undefined) {
+    const prompt = c.k === 'quiz' ? `Explain WHY your answer is right (or what you now think is right). Use the term <b>“${esc(R.term)}”</b>.` : `Explain WHY you made this choice and what you expect to happen to ${esc(S.name)}. Use the term <b>“${esc(R.term)}”</b>.`;
+    view(`${head}<div class="wrap">${steps(c.k === 'quiz' ? 1 : 2)}${scene}${picked}<div class="card"><h3>Explain your thinking</h3><p>${prompt}</p><textarea id="ex" class="ta2" placeholder="At least 2 sentences (12+ words)"></textarea><p class="small muted"><span id="wc">0</span> words • 12 needed</p><button class="btn" id="sub" disabled>Submit and see what happens</button></div></div>`);
+    $('#back').onclick = home;
+    const ta = $('#ex'), sub = $('#sub'); ta.oninput = () => { const n = words(ta.value); $('#wc').textContent = n; sub.disabled = n < 12; };
+    sub.onclick = async () => { r.exp = ta.value.trim().slice(0, 1500); r.es = expScore(r.exp, R.kw);
+      if (c.k === 'quiz') S.stats.think = clamp(S.stats.think + (c.opts[r.i].ok ? 5 : 1));
+      else { const fx = c.opts[r.i].fx; for (const k in fx) { if (k in S.stats) S.stats[k] = clamp(S.stats[k] + fx[k]); else S[k] = clamp(S[k] + fx[k]); } }
+      S.log.push({ at: todayKey(), t: c.k === 'quiz' ? `${c.mod} mini-test: ${c.opts[r.i].ok ? 'correct' : 'missed'} (${c.opts.find(o => o.ok).t}).` : `${c.stage}: ${fill(c.opts[r.i].t)}` });
+      await save(); checkin(id); };
+    return;
+  }
+  // reveal + concept check
+  let out = '';
+  if (c.k === 'quiz') { const ok = c.opts[r.i].ok; out = `<div class="card ${ok ? 'peri' : 'pinkc'}"><h3>${ok ? 'Correct!' : 'Not quite.'} The answer is ${esc(c.opts.find(o => o.ok).t)}.</h3><p>${esc(fill(c.fb))}</p></div>`; }
+  else { const o = c.opts[r.i], big = bigStat(o), ch = Object.entries(o.fx).filter(([k]) => k in S.stats).map(([k, v]) => `${STATS.find(s => s[0] === k)[1]} ${v > 0 ? '+' : ''}${v}`).join(' • ');
+    out = `<div class="card peri"><h3>What happened</h3><p>${esc(fill(o.fb))}</p><p class="small"><b>${esc(ch)}</b></p></div><p class="pill ${r.pred === big ? 'good' : 'miss'}">Prediction: ${r.pred === big ? 'correct! +1' : `the biggest change was ${STATS.find(s => s[0] === big)[1]}`}</p>`; }
+  const es = r.es; out += `<p class="pill ${es === 2 ? 'good' : 'miss'}">Explanation: ${es}/2 ${es === 2 ? '(used the concept, full length)' : es === 1 ? `(add the term “${esc(R.term)}” next time)` : '(too short)'}</p><div class="card"><p class="small muted">Your explanation</p><p>${esc(r.exp)}</p></div>`;
+  if (c.k !== 'quiz' && R.cc) {
+    if (r.cc === undefined) {
+      view(`${head}<div class="wrap">${steps(4)}${scene}${out}<div class="card pinkc"><h3>Concept check</h3><p class="qtext small">${esc(R.cc.q)}</p></div><div class="list">${perm(R.cc.o.length, (sess.id || '') + c.id + 'cc').map((i, pos) => `<button class="opt" data-c="${i}"><b>${'ABCD'[pos]}</b> ${esc(R.cc.o[i])}</button>`).join('')}</div></div>`);
+      $('#back').onclick = home;
+      document.querySelectorAll('[data-c]').forEach(b => b.onclick = async () => { r.cc = +b.dataset.c; await save(); checkin(id); });
+      return;
+    }
+    out += `<div class="card ${r.cc === R.cc.a ? 'peri' : 'pinkc'}"><h3>Concept check: ${r.cc === R.cc.a ? 'correct! +2' : 'not quite'}</h3><p>${esc(R.cc.q)}</p><p><b>Answer:</b> ${esc(R.cc.o[R.cc.a])}</p></div>`;
+  }
+  const [p, m] = ciScore(c);
+  view(`${head}<div class="wrap">${steps(9)}${scene}${out}<p class="score">Score for this check-in: <b>${p}/${m}</b></p><button class="btn" id="home2">Back home</button></div>`);
+  $('#back').onclick = home; $('#home2').onclick = home;
 }
-function result(c, i) {
-  if (c.k === 'quiz') { const ok = c.opts[i].ok; return `<div class="card ${ok ? 'peri' : 'pinkc'}"><h3>${ok ? 'Correct!' : 'Not quite.'} The answer is ${esc(c.opts.find(o => o.ok).t)}.</h3><p>${esc(fill(c.fb))}</p></div><button class="btn" id="home2">Back home</button>`; }
-  const o = c.opts[i]; const ch = Object.entries(o.fx).filter(([k]) => S.stats[k] !== undefined).map(([k, v]) => `${STATS.find(s => s[0] === k)[1]} ${v > 0 ? '+' : ''}${v}`).join(' • ');
-  return `<div class="card peri"><h3>What happened</h3><p>${esc(fill(o.fb))}</p><p class="small"><b>${esc(ch)}</b></p></div><p class="small muted">In your Baby Book, explain this choice using the unit concept named above.</p><button class="btn" id="home2">Back home</button>`;
+
+// ---------- sock missions (photo + caption)
+function attachStyle() { const t = S.stats.trust; return t >= 65 ? ['Secure', 'Upset when you leave, comforted quickly when you return, then goes back to playing.'] : t >= 45 ? ['Insecure (anxious/ambivalent)', 'Very upset when you leave, clings when you return but stays upset and is hard to calm.'] : ['Insecure (avoidant)', 'Barely reacts when you leave and ignores or turns away from you when you return.']; }
+async function shrink(file) {
+  const url = URL.createObjectURL(file); const img = new Image(); await new Promise((ok, bad) => { img.onload = ok; img.onerror = bad; img.src = url; });
+  const s = Math.min(1, 900 / Math.max(img.width, img.height)), cv = document.createElement('canvas'); cv.width = Math.round(img.width * s); cv.height = Math.round(img.height * s);
+  cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height); URL.revokeObjectURL(url); return cv.toDataURL('image/jpeg', 0.7);
 }
-async function choose(c, i) {
-  if (c.k === 'quiz') { const ok = c.opts[i].ok; S.stats.think = clamp(S.stats.think + (ok ? 5 : 1)); }
-  else { const fx = c.opts[i].fx; for (const k in fx) { if (k in S.stats) S.stats[k] = clamp(S.stats[k] + fx[k]); else S[k] = clamp(S[k] + fx[k]); } }
-  S.done[c.id] = { i, at: todayKey() };
-  S.log.push({ at: todayKey(), t: c.k === 'quiz' ? `${c.mod} mini-test: ${c.opts[i].ok ? 'correct' : 'missed'} (${c.opts.find(o => o.ok).t}).` : `${c.stage}: ${fill(c.opts[i].t)}` });
-  document.querySelectorAll('.opt').forEach((b, j) => { b.disabled = true; if (j === i) b.classList.add('picked'); });
-  $('#fb').innerHTML = result(c, i); $('#home2').onclick = home;
-  await save();
-  if (!demo) rpc('student_answer', { p_id: sess.id, p_pin: sess.pin, p_day: CHECKINS.indexOf(c) + 1, p_scenario: c.id, p_choice: 'ABCD'[i] }).catch(() => {});
+function mission(id) {
+  const m = MISSIONS.find(x => x.id === id); S.missions = S.missions || {}; const r = S.missions[id];
+  const st = m.strange ? attachStyle() : null;
+  view(`<header class="top"><button class="link light" id="back">‹ Back</button><div class="small">Sock mission • ${esc(m.mod)}</div></header><div class="wrap">
+  <p class="eyebrow">Sock mission</p><h1>${esc(m.title)}</h1>
+  <div class="card"><h3>What to do</h3><ol class="how">${m.how.map(h => `<li>${esc(h)}</li>`).join('')}</ol></div>
+  ${st ? `<div class="card pinkc"><h3>Act out: ${esc(st[0])}</h3><p>${esc(st[1])}</p><p class="small muted">Based on ${esc(S.name)}’s Trust & attachment stat (${S.stats.trust}).</p></div>` : ''}
+  <p class="small muted">Photos of your SOCK only: no faces. Your teacher can see them.</p>
+  ${r ? `<div class="card peri"><h3>Mission complete ✓</h3><p>${esc(r.cap)}</p><p class="score">Score: <b>${msScore(m)[0]}/3</b></p></div><button class="btn" id="home2">Back home</button>` :
+  `<div class="card"><label for="ph">1. Your photo</label><input id="ph" type="file" accept="image/*"><img id="pv" class="pv" alt="Your mission photo" hidden>
+  <label for="cap">2. Your caption</label><textarea id="cap" class="ta2" placeholder="Use the unit term in your caption"></textarea>
+  <p class="err" id="merr"></p><button class="btn" id="up" disabled>Upload mission</button></div>`}</div>`);
+  $('#back').onclick = home; if (r) { $('#home2').onclick = home; return; }
+  let data = null; const up = $('#up'), check = () => { up.disabled = !(data && words($('#cap').value) >= 5); };
+  $('#ph').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { data = await shrink(f); const pv = $('#pv'); pv.src = data; pv.hidden = false; } catch (x) { $('#merr').textContent = 'That file didn’t open as a photo. Try another.'; } check(); };
+  $('#cap').oninput = check;
+  up.onclick = async () => { up.disabled = true; up.textContent = 'Uploading…'; const cap = $('#cap').value.trim().slice(0, 600);
+    try { if (!demo) await rpc('student_photo', { p_id: sess.id, p_pin: sess.pin, p_mission: id, p_data: data, p_caption: cap });
+      S.missions[id] = { photo: true, cap, at: todayKey() }; S.log.push({ at: todayKey(), t: `Sock mission “${m.title}”: ${cap}` }); await save(); mission(id); }
+    catch (x) { $('#merr').textContent = 'Upload failed: ' + x.message; up.disabled = false; up.textContent = 'Upload mission'; } };
 }
 
 // ---------- timeline, book, ending
 function bookText() {
   const lines = [`${S.name}'s life story (Sock Baby Lab)`, `Born: ${S.born} • Temperament: ${S.temp} • Gene card: ${S.gene}`, `Parenting style: ${style()} (warmth ${S.warmth}, demands ${S.demand})`, '', 'Timeline:'];
   S.log.forEach(e => lines.push(`- ${e.at}: ${e.t}`));
-  lines.push('', 'Stats: ' + STATS.map(([k, n]) => `${n} ${S.stats[k]}`).join(', '));
+  lines.push('', `Mastery score: ${totalScore()[0]}/${totalScore()[1]}`);
+  lines.push('Stats: ' + STATS.map(([k, n]) => `${n} ${S.stats[k]}`).join(', '));
   return lines.join('\n');
 }
 function timeline() {
@@ -276,21 +383,39 @@ async function teacher(err) {
   if (!babies.length) { view(`<div class="wrap"><h1>No access</h1><p>This login isn’t on the teacher list in Supabase.</p></div>`); return; }
   const today = todayKey(), open = CHECKINS.filter(c => c.d <= today);
   const sty = s => !s.name ? '' : (s.warmth >= 50 ? (s.demand >= 50 ? 'Authoritative' : 'Permissive') : (s.demand >= 50 ? 'Authoritarian' : 'Uninvolved'));
-  const rows = babies.map(b => { const s = b.state || {}; const n = s.done ? Object.keys(s.done).length : 0; const behind = s.name ? open.filter(c => !(s.done || {})[c.id]).length : open.length;
-    return `<tr><td><b>${esc(b.student_id)}</b><br><span class="small muted pin">PIN ${esc(b.pin)}</span></td><td>${esc(s.name || '—')}</td><td>${n}/${CHECKINS.length}${behind ? `<br><span class="tag due">${behind} behind</span>` : ''}</td><td>${s.stats ? s.stats.trust : ''}</td><td>${s.stats ? s.stats.lang : ''}</td><td>${sty(s)}</td><td class="small">${b.updated_at && s.name ? new Date(b.updated_at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : 'not started'}</td></tr>`; }).join('');
+  const withS = (s, f) => { const keep = S; S = s; try { return f(); } finally { S = keep; } };
+  const scoreTxt = s => !s.name ? '' : withS({ missions: {}, ...s, done: s.done || {} }, () => { const [p, m] = totalScore(); return `${p}/${m}`; });
+  const rows = babies.map((b, bi) => { const s = b.state || {}; const n = s.done ? Object.keys(s.done).length : 0; const behind = s.name ? open.filter(c => !(s.done || {})[c.id]).length : open.length;
+    return `<tr class="click" data-b="${bi}"><td><b>${esc(b.student_id)}</b><br><span class="small muted pin">PIN ${esc(b.pin)}</span></td><td>${esc(s.name || '—')}</td><td>${n}/${CHECKINS.length}${behind ? `<br><span class="tag due">${behind} behind</span>` : ''}</td><td><b>${scoreTxt(s)}</b></td><td>${s.stats ? s.stats.trust : ''}</td><td>${sty(s)}</td><td class="small">${b.updated_at && s.name ? new Date(b.updated_at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : 'not started'}</td></tr>`; }).join('');
   const pick = params.get('sc') || (open.length ? open[open.length - 1].id : CHECKINS[0].id), sc = CHECKINS.find(c => c.id === pick) || CHECKINS[0];
   const counts = sc.opts.map((o, i) => checks.filter(x => x.scenario === sc.id && x.choice === 'ABCD'[i]).length), tot = counts.reduce((a, b) => a + b, 0) || 1;
   const bars = sc.opts.map((o, i) => `<div class="stat"><div class="row between"><span><b>${'ABCD'[i]}</b> ${esc(o.t.replace(/\{B\}/g, 'baby'))}</span><b>${counts[i]}</b></div><div class="bar"><div style="width:${100 * counts[i] / tot}%;background:${sc.k === 'quiz' && o.ok ? '#5A6DFF' : '#E2669A'}"></div></div></div>`).join('');
   const optsSel = CHECKINS.map(c => `<option value="${c.id}" ${c.id === sc.id ? 'selected' : ''}>${esc(c.d.slice(5))} • ${esc(c.mod)}</option>`).join('');
   view(`<header class="top"><div><b>Teacher dashboard</b><div class="small">${babies.filter(b => b.state && b.state.name).length} of ${babies.length} babies born • ${fmtDay(today)}</div></div><button class="link light" id="rf">Refresh</button></header>
   <div class="wrap wide"><h2>How the class answered</h2><div class="card"><select id="scs">${optsSel}</select><p class="qtext small">${esc(sc.q.replace(/\{B\}/g, 'the baby'))}</p>${bars}</div>
-  <h2>Every baby</h2><div class="scroll"><table><tr><th>Student</th><th>Baby</th><th>Check-ins</th><th>Trust</th><th>Lang.</th><th>Style</th><th>Last saved</th></tr>${rows}</table></div>
-  <div class="row gap"><button class="btn ghost" id="csv">Download CSV</button><button class="btn ghost" id="pins">Hide PINs</button></div></div>`);
-  $('#rf').onclick = () => teacher(); $('#scs').onchange = e => { params.set('sc', e.target.value); teacher(); };
+  <h2>Every baby</h2><div class="scroll"><table><tr><th>Student</th><th>Baby</th><th>Check-ins</th><th>Score</th><th>Trust</th><th>Style</th><th>Last saved</th></tr>${rows}</table></div>
+  <p class="small muted">Tap a student to see their explanations, scores and mission photos.</p><div class="row gap"><button class="btn ghost" id="csv">Download CSV</button><button class="btn ghost" id="pins">Hide PINs</button></div></div>`);
+  $('#rf').onclick = () => teacher();
+  document.querySelectorAll('tr[data-b]').forEach(tr => tr.onclick = () => teacherDetail(babies[+tr.dataset.b], get, withS)); $('#scs').onchange = e => { params.set('sc', e.target.value); teacher(); };
   $('#pins').onclick = () => document.querySelectorAll('.pin').forEach(p => p.classList.toggle('hide'));
-  $('#csv').onclick = () => { const head = ['student', 'pin', 'baby', 'temperament', 'gene', 'checkins_done', 'style', 'warmth', 'demands', ...STATS.map(s => s[0]), ...CHECKINS.map(c => c.id)];
-    const lines = [head.join(',')].concat(babies.map(b => { const s = b.state || {}, st = s.stats || {}, d = s.done || {}; return [b.student_id, b.pin, s.name || '', s.temp || '', s.gene || '', Object.keys(d).length, sty(s), s.warmth ?? '', s.demand ?? '', ...STATS.map(x => st[x[0]] ?? ''), ...CHECKINS.map(c => d[c.id] ? 'ABCD'[d[c.id].i] : '')].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','); }));
+  $('#csv').onclick = () => { const head = ['student', 'pin', 'baby', 'temperament', 'gene', 'checkins_done', 'score', 'style', 'warmth', 'demands', ...STATS.map(s => s[0]), ...CHECKINS.map(c => c.id)];
+    const lines = [head.join(',')].concat(babies.map(b => { const s = b.state || {}, st = s.stats || {}, d = s.done || {}; return [b.student_id, b.pin, s.name || '', s.temp || '', s.gene || '', Object.keys(d).length, scoreTxt(s), sty(s), s.warmth ?? '', s.demand ?? '', ...STATS.map(x => st[x[0]] ?? ''), ...CHECKINS.map(c => d[c.id] ? 'ABCD'[d[c.id].i] : '')].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','); }));
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' })); a.download = 'sock_babies.csv'; a.click(); };
+}
+
+
+async function teacherDetail(b, get, withS) {
+  const s = b.state || {}; if (!s.name) return;
+  let photos = []; try { photos = await get(`photos?select=mission,data,caption&student_id=eq.${encodeURIComponent(b.student_id)}`); } catch (x) {}
+  const body = withS({ missions: {}, ...s, done: s.done || {} }, () => {
+    const ci = CHECKINS.filter(c => S.done[c.id]).map(c => { const r = S.done[c.id], R = RIGOR[c.id], [p, m] = ciScore(c);
+      return `<div class="card"><div class="row between"><b>${esc(c.stage)} • ${esc(c.mod)}</b><b>${p}/${m}</b></div><p class="small">Chose <b>${'ABCD'[r.i]}</b>: ${esc(fill(c.opts[r.i].t))}</p>${r.pred ? `<p class="small">Predicted: ${esc(STATS.find(x => x[0] === r.pred)[1])}${c.k !== 'quiz' && r.pred === bigStat(c.opts[r.i]) ? ' ✓' : ''}</p>` : ''}${r.exp ? `<p class="small muted">Explanation (${r.es}/2, term “${esc(R.term)}”):</p><p>${esc(r.exp)}</p>` : '<p class="small muted">Not finished</p>'}${R.cc && r.cc !== undefined ? `<p class="small">Concept check: ${r.cc === R.cc.a ? 'correct' : 'missed'}</p>` : ''}</div>`; }).join('');
+    const ms = MISSIONS.map(m => { const ph = photos.find(p => p.mission === m.id); if (!ph) return ''; const [p] = msScore(m);
+      return `<div class="card"><div class="row between"><b>Mission: ${esc(m.title)}</b><b>${p}/3</b></div><img class="pv" src="${ph.data && ph.data.startsWith('data:image/') ? ph.data : ''}" alt="${esc(m.title)} photo"><p>${esc(ph.caption || '')}</p></div>`; }).join('');
+    const [tp, tm] = totalScore();
+    return `<h1>${esc(b.student_id)}: ${esc(s.name)}</h1><p>Score <b>${tp}/${tm}</b> • ${esc(s.temp)} • ${esc(s.gene)}</p><h2>Check-ins</h2>${ci || '<p class="muted">None yet</p>'}<h2>Sock missions</h2>${ms || '<p class="muted">No photos yet</p>'}`; });
+  view(`<header class="top"><button class="link light" id="back">‹ Class</button><div class="small">Student detail</div></header><div class="wrap">${body}</div>`);
+  $('#back').onclick = () => teacher();
 }
 
 // ---------- boot
