@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sock Baby Lab</title><meta name="theme-color" content="#2A2C4F"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Sock Baby">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box}body{margin:0;background:#EEF0FF;color:#2A2C4F;font-family:Lato,system-ui,sans-serif;font-size:17px;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:'Archivo Black',system-ui,sans-serif;font-weight:400;margin:0 0 8px;line-height:1.15}h1{font-size:28px}h2{font-size:20px;margin-top:22px}h3{font-size:17px}
+p{margin:0 0 8px;line-height:1.45}.wrap{max-width:560px;margin:0 auto;padding:16px 16px 48px}.wrap.wide{max-width:1000px}.center{text-align:center}.logo{margin:28px 0 8px}
+.card{background:#FDFDFF;border-radius:18px;padding:16px;margin:12px 0;border:2px solid #DDE1FF}.card.peri{background:#E7EAFF;border-color:#9AA5FF}.card.pinkc{background:#FFE8F0;border-color:#FFB9D0}
+label{display:block;font-weight:700;margin:10px 0 6px;text-align:left}input,select{width:100%;font-size:20px;padding:12px 14px;border:2px solid #C9CEFF;border-radius:12px;background:#fff;color:#2A2C4F}
+.btn{display:block;width:100%;min-height:52px;margin-top:14px;border:0;border-radius:14px;background:#2A2C4F;color:#fff;font-size:18px;font-weight:700;cursor:pointer}.btn.ghost{background:#fff;color:#2A2C4F;border:2px solid #2A2C4F}.btn.pinkb{background:#FFB9D0;color:#2A2C4F}
+.link{background:none;border:0;color:#3F4FD9;font-size:16px;font-weight:700;padding:12px;cursor:pointer;text-decoration:none}.link.light{color:#fff}
+.row{display:flex;align-items:center}.between{justify-content:space-between}.gap{gap:12px}.row.gap .btn{margin-top:8px}.muted{color:#5E6180}.small{font-size:14px}.err{color:#B3261E;font-weight:700}
+.top{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;background:#2A2C4F;color:#fff;padding:10px 16px;padding-top:max(10px,env(safe-area-inset-top))}
+.baby{display:flex;gap:14px;align-items:center;background:#FFE8F0;border-color:#FFB9D0}.strip{display:flex;flex-wrap:wrap;gap:6px}.st{font-size:13px;font-weight:700;padding:6px 10px;border-radius:999px;background:#fff;color:#5E6180;border:1.5px dashed #9AA5FF}.st.past{background:#DDE1FF;color:#2A2C4F;border-style:solid}.st.now{background:#2A2C4F;color:#fff;border-color:#2A2C4F}
+.callout{background:#fff;border-left:0;border-radius:14px;padding:12px 14px;margin:14px 0}
+.list{display:flex;flex-direction:column;gap:10px}.item{display:flex;justify-content:space-between;align-items:center;text-align:left;min-height:60px;padding:12px 14px;border-radius:14px;border:2px solid #DDE1FF;background:#fff;color:#2A2C4F;font-size:16px}.item.ready{border-color:#E2669A;background:#FFF5F9}.item:disabled{opacity:.6}
+.tag{font-size:13px;font-weight:700;border-radius:999px;padding:5px 10px;white-space:nowrap}.tag.ok{background:#DDE1FF}.tag.due{background:#FFB9D0}.tag.lock{background:#EEF0FF;color:#5E6180}
+.stat{margin:10px 0}.bar{height:12px;background:#EEF0FF;border-radius:999px;overflow:hidden;margin:5px 0}.bar div{height:100%;border-radius:999px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px}.q{padding:12px;border-radius:10px;background:#EEF0FF;font-weight:700;font-size:14px;text-align:center}.q.on{background:#E2669A;color:#fff}
+.opt{text-align:left;min-height:56px;padding:14px;border-radius:14px;border:2px solid #DDE1FF;background:#fff;color:#2A2C4F;font-size:17px;line-height:1.4}.opt b{color:#8E3B8F;margin-right:6px}.opt.picked{border-color:#E2669A;background:#FFE8F0}.qtext{font-family:Lato,system-ui,sans-serif;font-weight:700;font-size:20px;line-height:1.4}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#8E3B8F;margin:6px 0}.tl p{margin:4px 0 0}
+.ta{width:100%;height:60vh;font-size:14px;padding:12px;border-radius:12px;border:2px solid #C9CEFF}.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#2A2C4F;color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;z-index:9}
+.scroll{overflow-x:auto;background:#fff;border-radius:14px;border:2px solid #DDE1FF}table{border-collapse:collapse;width:100%;min-width:640px}th{background:#2A2C4F;color:#fff;text-align:left;padding:10px;font-size:14px}td{padding:10px;border-bottom:1px solid #EEF0FF;font-size:15px;vertical-align:top}.hide{visibility:hidden}
+</style></head><body><div id="app"></div>
+<script>
+// Daily check-ins. d = unlock date, stage = baby's stage, k = kind (choice | quiz)
+// fx keys: trust, lang, indep, think, esteem (stats) and warmth, demand (parenting style)
+const CHECKINS = [
+ { id:'c01', d:'2026-12-16', stage:'Newborn', mod:'3.6 Attachment', k:'choice',
+   q:'It’s 2 a.m. and {B} is crying hard. You’re exhausted. What do you do?',
+   opts:[
+    {t:'Pick {B} up right away, check for hunger or a wet diaper, and soothe.', fx:{trust:8,esteem:2,warmth:6}, fb:'{B} calms in your arms. Quick, consistent responses build a secure base: the start of secure attachment (Ainsworth).'},
+    {t:'Wait ten minutes to see if {B} settles alone.', fx:{trust:-2,indep:2,demand:3}, fb:'{B} eventually quiets. An occasional short wait is fine, but newborns can’t self-soothe yet, so trust grows slowly.'},
+    {t:'Put in earbuds. Babies need to learn to cry it out.', fx:{trust:-8,esteem:-3,warmth:-8}, fb:'{B} cries for a long time. Repeatedly unanswered distress is linked to insecure attachment.'}]},
+ { id:'c02', d:'2026-12-16', stage:'Newborn', mod:'3.2 Reflexes', k:'quiz',
+   q:'Newborn check-up: you stroke {B}’s cheek and {B} turns toward your finger with an open mouth. Which reflex is this?',
+   opts:[{t:'Rooting reflex',ok:1},{t:'Moro (startle) reflex'},{t:'Grasping reflex'},{t:'Babinski reflex'}],
+   fb:'Rooting: turning toward a touch on the cheek to find food. These inborn reflexes are present at birth and fade as the brain matures.'},
+ { id:'c03', d:'2026-12-17', stage:'Infant', mod:'3.6 Stranger anxiety', k:'choice',
+   q:'At a family party, 9-month-old {B} screams when Great-Aunt Rosa reaches for them. What do you do?',
+   opts:[
+    {t:'Hand {B} over anyway. They have to get used to people.', fx:{trust:-5,indep:1,demand:5,warmth:-3}, fb:'{B} keeps crying. Stranger anxiety is a normal milestone around 8–9 months: {B} now tells familiar and unfamiliar faces apart.'},
+    {t:'Hold {B} while Rosa talks and plays nearby, then try again later.', fx:{trust:6,esteem:2,warmth:5,demand:2}, fb:'{B} peeks out and eventually smiles at Rosa. Using you as a secure base to explore is exactly what securely attached infants do.'},
+    {t:'Leave the room with {B} for the rest of the party.', fx:{trust:2,indep:-3,warmth:2,demand:-3}, fb:'{B} calms down, but misses the chance to warm up. Gentle exposure with a parent close by works better.'}]},
+ { id:'c04', d:'2026-12-17', stage:'Infant', mod:'3.4 Piaget', k:'quiz',
+   q:'You hide {B}’s favorite toy under a blanket while {B} watches. {B} lifts the blanket and grabs it. {B} is showing…',
+   opts:[{t:'Object permanence',ok:1},{t:'Conservation'},{t:'Egocentrism'},{t:'Formal operational thinking'}],
+   fb:'Object permanence: knowing things still exist when out of sight. It develops near the end of Piaget’s sensorimotor stage.'},
+ { id:'c05', d:'2026-12-18', stage:'Toddler', mod:'3.5 Language', k:'choice',
+   q:'{B} points at the window and babbles, “Ba! Ba-ba!” You’re busy on your phone. What do you do?',
+   opts:[
+    {t:'Look, point back and say, “Yes, a bird! A big bird!”', fx:{lang:9,trust:3,warmth:4}, fb:'{B} grins and tries “bir!” Back-and-forth “serve and return” talk is one of the strongest boosts to early vocabulary.'},
+    {t:'Hand {B} a tablet with a kids’ show to keep them busy.', fx:{lang:-2,think:-1,warmth:-2}, fb:'{B} stares at the screen. Video can’t answer back, so it builds far less language than a responsive adult.'},
+    {t:'Say “Mm-hm” without looking up.', fx:{lang:1,warmth:-1}, fb:'{B} keeps babbling, then stops. Missed chances to respond add up over thousands of moments.'}]},
+ { id:'c06', d:'2026-12-18', stage:'Toddler', mod:'3.6 Erikson + 3.4 Vygotsky', k:'choice',
+   q:'You start to pour {B}’s juice. {B} grabs the cup and yells, “{B} do it!” Some juice is already on the floor.',
+   opts:[
+    {t:'Take the cup and pour it yourself so nothing else spills.', fx:{indep:-6,esteem:-2,demand:4,warmth:-2}, fb:'{B} cries and stops trying. Erikson would call this a push toward shame and doubt instead of autonomy.'},
+    {t:'Hold the bottom of the cup and pour together.', fx:{indep:8,think:3,esteem:3,warmth:4,demand:3}, fb:'{B} pours (mostly) alone and claps. You scaffolded inside {B}’s zone of proximal development.'},
+    {t:'Let {B} do it alone and clean up the mess later.', fx:{indep:4,esteem:1,warmth:3,demand:-5}, fb:'Everything spills, and it turns into playtime. Independence grows, but your style drifts toward permissive.'}]},
+ { id:'c07', d:'2026-12-21', stage:'Early childhood', mod:'3.6 Parenting styles', k:'choice',
+   q:'In the checkout line, {B} (age 4) screams for candy and drops to the floor. People are staring.',
+   opts:[
+    {t:'“Because I said so!” Pull {B} up and take away TV for a week.', fx:{esteem:-4,trust:-3,demand:8,warmth:-6}, fb:'{B} stops, but sulks all day. High demands with low warmth = authoritarian.'},
+    {t:'Get down to {B}’s level: “You’re upset. No candy today, but you can help me pay.”', fx:{esteem:4,trust:3,think:2,demand:5,warmth:6}, fb:'{B} sniffles, then proudly hands over the money. Clear limits plus warmth and reasons = authoritative.'},
+    {t:'Buy the candy to stop the scene.', fx:{indep:-1,esteem:1,demand:-8,warmth:4}, fb:'Quiet returns, and {B} learns screaming works (positive reinforcement!). High warmth, low demands = permissive.'},
+    {t:'Keep scrolling your phone and ignore it.', fx:{trust:-6,esteem:-4,demand:-6,warmth:-8}, fb:'{B} eventually gives up. Low warmth and low demands = uninvolved, linked to the poorest outcomes.'}]},
+ { id:'c08', d:'2026-12-21', stage:'Early childhood', mod:'3.3 Gender socialization', k:'choice',
+   q:'At the toy store, {B} picks up a toy from the aisle usually marketed to the “other” gender. A relative frowns.',
+   opts:[
+    {t:'“That’s not for you.” Steer {B} to the “right” aisle.', fx:{esteem:-3,indep:-2,demand:4,warmth:-2}, fb:'{B} puts it back. Family reactions like this are gender-role socialization: kids learn which toys and roles are “allowed.”'},
+    {t:'Let {B} choose, and talk about what {B} likes about it.', fx:{esteem:4,think:2,indep:2,warmth:4}, fb:'{B} chats about the toy all the way home. Kids learn gender roles from family, peers and media; this choice keeps options open.'},
+    {t:'Say nothing, but buy a different toy anyway.', fx:{esteem:-1,warmth:-1}, fb:'{B} notices. Even silent cues teach gender roles; children are skilled observers (social learning).'}]},
+ { id:'c09', d:'2026-12-21', stage:'Early childhood', mod:'3.4 Piaget', k:'quiz',
+   q:'You pour the same juice into a tall, thin glass and a short, wide glass. {B} (age 4) says the tall glass has more. {B} hasn’t yet developed…',
+   opts:[{t:'Conservation',ok:1},{t:'Object permanence'},{t:'Stranger anxiety'},{t:'Theory of mind'}],
+   fb:'Conservation: knowing amount stays the same when shape changes. Piaget found it develops in the concrete operational stage (about 7–11).'},
+ { id:'c10', d:'2026-12-22', stage:'Middle childhood', mod:'3.6 Erikson', k:'choice',
+   q:'{B} (age 9) slams a math worksheet down: “I’m just dumb at fractions.”',
+   opts:[
+    {t:'“You’re not dumb. Let’s do one together, then you try the next.”', fx:{esteem:6,think:4,indep:3,warmth:4,demand:3}, fb:'{B} gets the next one alone. Erikson’s industry vs. inferiority: success with effort builds competence.'},
+    {t:'Do the worksheet for {B} so they don’t fall behind.', fx:{esteem:-2,think:-3,indep:-5,warmth:2,demand:-3}, fb:'The homework is done, but {B} learned nothing about trying. Inferiority grows when kids aren’t allowed to master tasks.'},
+    {t:'“No dessert until it’s done, and it better be right.”', fx:{esteem:-4,think:1,demand:6,warmth:-5}, fb:'{B} rushes through it, upset. Pressure without support can feed feelings of inferiority.'}]},
+ { id:'c11', d:'2026-12-22', stage:'Middle childhood', mod:'Stress and regression', k:'choice', event:true,
+   q:'EVENT CARD: A new baby sibling arrives! {B} starts wetting the bed and talking in a baby voice again.',
+   opts:[
+    {t:'Give {B} a special “big kid” job with the baby plus one-on-one time each day.', fx:{trust:5,esteem:4,warmth:5}, fb:'{B}’s baby talk fades. Stress can cause regression; warmth and a valued role help kids adjust.'},
+    {t:'“You’re too old for this. Stop acting like a baby.”', fx:{trust:-4,esteem:-5,demand:4,warmth:-4}, fb:'{B} hides the bedwetting. Shaming a stress reaction usually makes it last longer.'},
+    {t:'Don’t mention it; it’ll pass.', fx:{trust:-1,warmth:-1}, fb:'It does pass, slowly. A little attention would have helped {B} feel secure sooner.'}]},
+ { id:'c12', d:'2026-12-23', stage:'Teen', mod:'3.6 Adolescent thinking', k:'quiz',
+   q:'{B} (16) texts while driving: “Crashes happen to other people, not me.” This is an example of…',
+   opts:[{t:'The personal fable',ok:1},{t:'The imaginary audience'},{t:'Stranger anxiety'},{t:'Conservation'}],
+   fb:'Personal fable: the teen belief of being unique and invulnerable. The imaginary audience is feeling that everyone is watching you.'},
+ { id:'c13', d:'2026-12-23', stage:'Teen', mod:'3.6 Identity (Marcia)', k:'choice',
+   q:'{B} (17) says: “I don’t know what I want to do after high school.” What do you say?',
+   opts:[
+    {t:'“Try things: a job, a club, talk to people in fields you like. Then decide.”', fx:{indep:6,esteem:4,think:3,warmth:4,demand:2}, fb:'{B} shadows a nurse and joins robotics. Exploring before committing leads toward identity achievement (Marcia).'},
+    {t:'“You’re going to be an accountant, like me. It’s decided.”', fx:{indep:-6,esteem:-2,demand:7,warmth:-3}, fb:'{B} agrees without exploring: identity foreclosure.'},
+    {t:'“Whatever. Figure it out yourself.”', fx:{indep:2,trust:-3,esteem:-3,warmth:-6,demand:-5}, fb:'{B} drifts with no direction and no commitment: identity diffusion.'}]}
+];
+const GENES = [
+ {n:'Early talker', fx:{lang:10}}, {n:'Curious explorer', fx:{think:10}}, {n:'Extra cuddly', fx:{trust:10}},
+ {n:'Independent streak', fx:{indep:10}}, {n:'Sunny disposition', fx:{esteem:10}} ];
+const TEMPS = [
+ {n:'Easy', d:'Calm, regular routines, adapts quickly.', fx:{trust:5,esteem:5}},
+ {n:'Slow-to-warm', d:'Cautious with new people and places; warms up with time.', fx:{trust:-3,indep:-3}},
+ {n:'Difficult', d:'Intense reactions, irregular sleep, upset by change.', fx:{trust:-5,esteem:-5}} ];
+
+const SB_URL = 'https://ikfszridrtqzvyrkstny.supabase.co';
+const SB_KEY = 'sb_publishable_M-rhtjwe24qvshtvsDK3EQ_Nx7tiFyX';
+const STATS = [['trust','Trust & attachment','Responsive care builds a secure base (3.6)','#5A6DFF'],['lang','Language','Serve-and-return talk grows vocabulary (3.5)','#7B88FF'],['indep','Independence','Autonomy and initiative (Erikson, 3.6)','#E2669A'],['think','Thinking skills','Piaget’s stages and scaffolding (3.4)','#8E3B8F'],['esteem','Self-esteem','Warmth and parenting style (3.6)','#C2477F']];
+const STAGES = ['Newborn','Infant','Toddler','Early childhood','Middle childhood','Teen','Adult'];
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp = v => Math.max(0, Math.min(100, Math.round(v)));
+const params = new URLSearchParams(location.search);
+const todayKey = () => params.get('date') || new Date().toLocaleDateString('en-CA');
+const fmtDay = d => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }, del(k) { try { localStorage.removeItem(k); } catch (e) {} } };
+let sess = null, S = null, demo = false, saveMsg = '';
+
+async function rpc(fn, body, token) {
+  const h = { apikey: SB_KEY, 'Content-Type': 'application/json' };
+  if (token) h.Authorization = 'Bearer ' + token;
+  const r = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, { method: 'POST', headers: h, body: JSON.stringify(body) });
+  const txt = await r.text(); let j = null; try { j = txt ? JSON.parse(txt) : null; } catch (e) {}
+  if (!r.ok) throw new Error((j && (j.message || j.msg)) || 'Could not reach the server');
+  return j;
+}
+const fill = (s) => s.replace(/\{B\}/g, S && S.name ? S.name : 'Baby');
+function view(html) { $('#app').innerHTML = html; window.scrollTo(0, 0); }
+
+// ---------- sock art
+function sock(size = 120) {
+  return `<svg width="${size}" height="${size * 1.23}" viewBox="0 0 104 128" role="img" aria-label="Sock baby"><rect x="22" y="6" width="46" height="16" rx="6" fill="#9AA5FF"/><path d="M24 20h42v52c0 8 4 12 12 18 11 8 10 30-8 30H40c-12 0-16-8-16-18z" fill="#FFFFFF" stroke="#2A2C4F" stroke-width="3" stroke-linejoin="round"/><path d="M24 34h42M24 44h42" stroke="#FFB9D0" stroke-width="5"/><circle cx="37" cy="60" r="7" fill="#fff" stroke="#2A2C4F" stroke-width="2.5"/><circle cx="39" cy="61" r="3" fill="#2A2C4F"/><circle cx="55" cy="60" r="7" fill="#fff" stroke="#2A2C4F" stroke-width="2.5"/><circle cx="57" cy="61" r="3" fill="#2A2C4F"/><path d="M38 75c5 5 12 5 17 0" fill="none" stroke="#E2669A" stroke-width="3" stroke-linecap="round"/><circle cx="31" cy="72" r="3.5" fill="#FFB9D0"/><circle cx="62" cy="72" r="3.5" fill="#FFB9D0"/></svg>`;
+}
+
+// ---------- login
+function showLogin(err) {
+  view(`<div class="wrap center"><div class="logo">${sock(90)}</div><h1>Sock Baby Lab</h1><p class="muted">AP Psychology • Unit 3</p>
+  <form id="lf" class="card"><label for="sid">Student number</label><input id="sid" autocomplete="off" autocapitalize="characters" placeholder="S07" required>
+  <label for="pin">PIN</label><input id="pin" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="4 digits" required>
+  ${err ? `<p class="err">${esc(err)}</p>` : ''}<button class="btn" type="submit">Open my baby</button></form>
+  <p class="muted small">Your number and PIN are on your birth certificate.</p>
+  <div class="row gap"><button class="link" id="demoBtn">Try a demo (not saved)</button><a class="link" href="#teacher">Teacher</a></div></div>`);
+  $('#lf').onsubmit = async e => { e.preventDefault(); const id = $('#sid').value.trim().toUpperCase(), pin = $('#pin').value.trim();
+    try { const st = await rpc('student_load', { p_id: id, p_pin: pin }); sess = { id, pin }; store.set('sb_sess', sess); demo = false; S = st || {}; start(); }
+    catch (x) { showLogin(x.message); } };
+  $('#demoBtn').onclick = () => { demo = true; sess = { id: 'DEMO' }; S = store.get('sb_demo') || {}; start(); };
+}
+
+async function save() {
+  if (demo) { store.set('sb_demo', S); return; }
+  store.set('sb_backup_' + sess.id, S);
+  try { await rpc('student_save', { p_id: sess.id, p_pin: sess.pin, p_state: S }); saveMsg = 'Saved'; }
+  catch (x) { saveMsg = 'Not saved yet: ' + x.message; }
+  const el = $('#saveMsg'); if (el) el.textContent = saveMsg;
+}
+function start() { if (!S || !S.name) setup(); else home(); }
+
+// ---------- birth
+function setup(step = 0, tmp = {}) {
+  if (step === 0) {
+    view(`<div class="wrap"><h1>Welcome, new parent</h1><p>Give your sock baby a name. Then draw the cards that decide what your baby is born with (nature).</p>
+    <form id="nf" class="card"><label for="bn">Baby’s name</label><input id="bn" maxlength="20" required placeholder="e.g., Milo"><button class="btn" type="submit">Draw my cards</button></form></div>`);
+    $('#nf').onsubmit = e => { e.preventDefault(); setup(1, { name: $('#bn').value.trim().slice(0, 20) }); };
+    return;
+  }
+  const t = TEMPS[Math.floor(Math.random() * TEMPS.length)], g = GENES[Math.floor(Math.random() * GENES.length)];
+  view(`<div class="wrap"><h1>${esc(tmp.name)} is born!</h1><div class="center">${sock(120)}</div>
+  <div class="card pinkc"><p class="eyebrow">Temperament card</p><h2>${esc(t.n)}</h2><p>${esc(t.d)}</p></div>
+  <div class="card peri"><p class="eyebrow">Gene card</p><h2>${esc(g.n)}</h2><p>A head start from nature. Everything else depends on you.</p></div>
+  <button class="btn" id="go">Start parenting</button></div>`);
+  $('#go').onclick = async () => {
+    const stats = { trust: 50, lang: 50, indep: 50, think: 50, esteem: 50 };
+    for (const fx of [t.fx, g.fx]) for (const k in fx) stats[k] = clamp(stats[k] + fx[k]);
+    S = { name: tmp.name, temp: t.n, gene: g.n, born: todayKey(), stats, warmth: 50, demand: 50, done: {}, log: [{ at: todayKey(), t: `${tmp.name} is born. Temperament: ${t.n}. Gene card: ${g.n}.` }] };
+    await save(); home();
+  };
+}
+
+// ---------- helpers
+function stageNow() { const today = todayKey(); let st = 'Not born yet'; for (const c of CHECKINS) if (c.d <= today) st = c.stage; if (today >= '2026-12-24') st = 'Adult'; return st; }
+function style() { const w = S.warmth, d = S.demand; return w >= 50 ? (d >= 50 ? 'Authoritative' : 'Permissive') : (d >= 50 ? 'Authoritarian' : 'Uninvolved'); }
+function allDone() { return CHECKINS.every(c => S.done[c.id]); }
+
+// ---------- home
+function home() {
+  const today = todayKey(), stage = stageNow(), si = STAGES.indexOf(stage);
+  const due = CHECKINS.filter(c => c.d <= today && !S.done[c.id]).length;
+  const items = CHECKINS.map(c => {
+    const done = S.done[c.id], open = c.d <= today;
+    const tag = done ? '<span class="tag ok">Done</span>' : open ? '<span class="tag due">Ready</span>' : `<span class="tag lock">${fmtDay(c.d)}</span>`;
+    return `<button class="item ${open && !done ? 'ready' : ''}" ${open ? `data-c="${c.id}"` : 'disabled'}><span><b>${esc(c.event ? 'Event card' : c.k === 'quiz' ? 'Mini-test' : c.stage)}</b><br><span class="small muted">${esc(c.mod)}</span></span>${tag}</button>`;
+  }).join('');
+  const bars = STATS.map(([k, n, c, col]) => `<div class="stat"><div class="row between"><b>${n}</b><span class="muted">${S.stats[k]}</span></div><div class="bar"><div style="width:${S.stats[k]}%;background:${col}"></div></div><div class="small muted">${c}</div></div>`).join('');
+  const strip = STAGES.map((s, i) => `<span class="st ${i < si ? 'past' : i === si ? 'now' : ''}">${s}</span>`).join('');
+  view(`<header class="top"><div><b>Sock Baby Lab</b><div class="small">${demo ? 'Demo (not saved)' : esc(sess.id)} • ${fmtDay(today)}</div></div><button class="link light" id="out">Log out</button></header>
+  <div class="wrap">
+  <div class="card baby"><div>${sock(96)}</div><div><h1>${esc(S.name)}</h1><p><b>${esc(stage)}</b></p><p class="small muted">Temperament: ${esc(S.temp)}<br>Gene card: ${esc(S.gene)}</p></div></div>
+  <div class="strip">${strip}</div>
+  ${allDone() ? `<button class="btn pinkb" id="end">See ${esc(S.name)} at age 30</button>` : `<p class="callout">${due ? `<b>${due} check-in${due > 1 ? 's' : ''} ready.</b> Tap one below.` : 'All caught up! Come back on the next class day.'}</p>`}
+  <h2>Check-ins</h2><div class="list">${items}</div>
+  <h2>How ${esc(S.name)} is developing</h2><div class="card">${bars}</div>
+  <h2>Your parenting style</h2><div class="card"><div class="grid2"><div class="q ${style() === 'Authoritarian' ? 'on' : ''}">Authoritarian</div><div class="q ${style() === 'Authoritative' ? 'on' : ''}">Authoritative</div><div class="q ${style() === 'Uninvolved' ? 'on' : ''}">Uninvolved</div><div class="q ${style() === 'Permissive' ? 'on' : ''}">Permissive</div></div>
+  <p class="small muted">Top row = more rules and demands. Right column = more warmth. Warmth ${S.warmth} • Demands ${S.demand}</p></div>
+  <div class="row gap"><button class="btn ghost" id="tl">Life timeline</button><button class="btn ghost" id="bk">Copy for Baby Book</button></div>
+  <p class="small muted center" id="saveMsg">${esc(saveMsg)}</p></div>`);
+  document.querySelectorAll('[data-c]').forEach(b => b.onclick = () => checkin(b.dataset.c));
+  $('#out').onclick = () => { store.del('sb_sess'); sess = null; S = null; demo = false; showLogin(); };
+  $('#tl').onclick = timeline; $('#bk').onclick = copyBook;
+  const e = $('#end'); if (e) e.onclick = ending;
+}
+
+// ---------- check-in
+function checkin(id) {
+  const c = CHECKINS.find(x => x.id === id), done = S.done[id];
+  const opts = c.opts.map((o, i) => `<button class="opt" data-i="${i}" ${done ? 'disabled' : ''}><b>${'ABCD'[i]}</b> ${esc(fill(o.t))}</button>`).join('');
+  view(`<header class="top"><button class="link light" id="back">‹ Back</button><div class="small">${esc(c.mod)}</div></header>
+  <div class="wrap"><p class="eyebrow">${esc(c.event ? 'Event card' : c.k === 'quiz' ? 'Mini-test' : c.stage)}</p><h2 class="qtext">${esc(fill(c.q))}</h2><div class="list">${opts}</div><div id="fb">${done ? result(c, done.i) : ''}</div></div>`);
+  $('#back').onclick = home;
+  if (!done) document.querySelectorAll('.opt').forEach(b => b.onclick = () => choose(c, +b.dataset.i));
+}
+function result(c, i) {
+  if (c.k === 'quiz') { const ok = c.opts[i].ok; return `<div class="card ${ok ? 'peri' : 'pinkc'}"><h3>${ok ? 'Correct!' : 'Not quite.'} The answer is ${esc(c.opts.find(o => o.ok).t)}.</h3><p>${esc(fill(c.fb))}</p></div><button class="btn" id="home2">Back home</button>`; }
+  const o = c.opts[i]; const ch = Object.entries(o.fx).filter(([k]) => S.stats[k] !== undefined).map(([k, v]) => `${STATS.find(s => s[0] === k)[1]} ${v > 0 ? '+' : ''}${v}`).join(' • ');
+  return `<div class="card peri"><h3>What happened</h3><p>${esc(fill(o.fb))}</p><p class="small"><b>${esc(ch)}</b></p></div><p class="small muted">In your Baby Book, explain this choice using the unit concept named above.</p><button class="btn" id="home2">Back home</button>`;
+}
+async function choose(c, i) {
+  if (c.k === 'quiz') { const ok = c.opts[i].ok; S.stats.think = clamp(S.stats.think + (ok ? 5 : 1)); }
+  else { const fx = c.opts[i].fx; for (const k in fx) { if (k in S.stats) S.stats[k] = clamp(S.stats[k] + fx[k]); else S[k] = clamp(S[k] + fx[k]); } }
+  S.done[c.id] = { i, at: todayKey() };
+  S.log.push({ at: todayKey(), t: c.k === 'quiz' ? `${c.mod} mini-test: ${c.opts[i].ok ? 'correct' : 'missed'} (${c.opts.find(o => o.ok).t}).` : `${c.stage}: ${fill(c.opts[i].t)}` });
+  document.querySelectorAll('.opt').forEach((b, j) => { b.disabled = true; if (j === i) b.classList.add('picked'); });
+  $('#fb').innerHTML = result(c, i); $('#home2').onclick = home;
+  await save();
+  if (!demo) rpc('student_answer', { p_id: sess.id, p_pin: sess.pin, p_day: CHECKINS.indexOf(c) + 1, p_scenario: c.id, p_choice: 'ABCD'[i] }).catch(() => {});
+}
+
+// ---------- timeline, book, ending
+function bookText() {
+  const lines = [`${S.name}'s life story (Sock Baby Lab)`, `Born: ${S.born} • Temperament: ${S.temp} • Gene card: ${S.gene}`, `Parenting style: ${style()} (warmth ${S.warmth}, demands ${S.demand})`, '', 'Timeline:'];
+  S.log.forEach(e => lines.push(`- ${e.at}: ${e.t}`));
+  lines.push('', 'Stats: ' + STATS.map(([k, n]) => `${n} ${S.stats[k]}`).join(', '));
+  return lines.join('\n');
+}
+function timeline() {
+  view(`<header class="top"><button class="link light" id="back">‹ Back</button><div class="small">Life timeline</div></header><div class="wrap"><h1>${esc(S.name)}’s life</h1><div class="list">${S.log.slice().reverse().map(e => `<div class="card tl"><span class="small muted">${fmtDay(e.at)}</span><p>${esc(e.t)}</p></div>`).join('')}</div></div>`);
+  $('#back').onclick = home;
+}
+async function copyBook() { const t = bookText(); try { await navigator.clipboard.writeText(t); alertBox('Copied! Paste it into your Baby Book slides.'); } catch (e) { view(`<header class="top"><button class="link light" id="back">‹ Back</button></header><div class="wrap"><p>Copy this text:</p><textarea class="ta" readonly>${esc(t)}</textarea></div>`); $('#back').onclick = home; } }
+function alertBox(m) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = m; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); }
+function ending() {
+  const s = S.stats, st = style();
+  const att = s.trust >= 65 ? 'formed a secure attachment and finds it easy to trust close friends and partners' : s.trust >= 45 ? 'is mostly secure but can be anxious in new relationships' : 'struggles to trust people, a pattern linked to insecure attachment';
+  const work = s.indep >= 60 && s.esteem >= 55 ? 'feels confident taking on challenges at work' : s.esteem < 45 ? 'often doubts their own abilities' : 'is steady and reliable at work';
+  view(`<header class="top"><button class="link light" id="back">‹ Back</button><div class="small">Age 30</div></header><div class="wrap"><h1>${esc(S.name)} at 30</h1><div class="center">${sock(110)}</div>
+  <div class="card peri"><p>Raised with an <b>${st}</b> style, ${esc(S.name)} ${att}, and ${work}.</p><p>Remember: these outcomes are tendencies, not destiny. ${esc(S.name)}’s ${esc(S.temp.toLowerCase())} temperament and “${esc(S.gene)}” gene card (nature) mixed with your choices (nurture) the whole way.</p></div>
+  <p class="callout">For your Baby Book: write your “Where are they at 30?” page and your nature vs. nurture reflection. Explain one trait from nature and one shaped by your parenting.</p><button class="btn" id="bk2">Copy for Baby Book</button></div>`);
+  $('#back').onclick = home; $('#bk2').onclick = copyBook;
+}
+
+// ---------- teacher
+let T = null;
+async function teacher(err) {
+  if (!T) {
+    view(`<div class="wrap center"><h1>Teacher dashboard</h1><form id="tf" class="card"><label for="em">Email</label><input id="em" type="email" required><label for="pw">Password</label><input id="pw" type="password" required>${err ? `<p class="err">${esc(err)}</p>` : ''}<button class="btn" type="submit">Sign in</button></form><a class="link" href="#">Student login</a></div>`);
+    $('#tf').onsubmit = async e => { e.preventDefault();
+      const r = await fetch(`${SB_URL}/auth/v1/token?grant_type=password`, { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ email: $('#em').value, password: $('#pw').value }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) return teacher(j.error_description || j.msg || 'Sign-in failed'); T = j.access_token; teacher(); };
+    return;
+  }
+  const get = async p => { const r = await fetch(`${SB_URL}/rest/v1/${p}`, { headers: { apikey: SB_KEY, Authorization: 'Bearer ' + T } }); if (!r.ok) throw new Error('Load failed'); return r.json(); };
+  let babies, checks; try { babies = await get('babies?select=student_id,pin,state,updated_at&order=student_id'); checks = await get('checkins?select=student_id,scenario,choice'); } catch (x) { T = null; return teacher(x.message); }
+  if (!babies.length) { view(`<div class="wrap"><h1>No access</h1><p>This login isn’t on the teacher list in Supabase.</p></div>`); return; }
+  const today = todayKey(), open = CHECKINS.filter(c => c.d <= today);
+  const sty = s => !s.name ? '' : (s.warmth >= 50 ? (s.demand >= 50 ? 'Authoritative' : 'Permissive') : (s.demand >= 50 ? 'Authoritarian' : 'Uninvolved'));
+  const rows = babies.map(b => { const s = b.state || {}; const n = s.done ? Object.keys(s.done).length : 0; const behind = s.name ? open.filter(c => !(s.done || {})[c.id]).length : open.length;
+    return `<tr><td><b>${esc(b.student_id)}</b><br><span class="small muted pin">PIN ${esc(b.pin)}</span></td><td>${esc(s.name || '—')}</td><td>${n}/${CHECKINS.length}${behind ? `<br><span class="tag due">${behind} behind</span>` : ''}</td><td>${s.stats ? s.stats.trust : ''}</td><td>${s.stats ? s.stats.lang : ''}</td><td>${sty(s)}</td><td class="small">${b.updated_at && s.name ? new Date(b.updated_at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : 'not started'}</td></tr>`; }).join('');
+  const pick = params.get('sc') || (open.length ? open[open.length - 1].id : CHECKINS[0].id), sc = CHECKINS.find(c => c.id === pick) || CHECKINS[0];
+  const counts = sc.opts.map((o, i) => checks.filter(x => x.scenario === sc.id && x.choice === 'ABCD'[i]).length), tot = counts.reduce((a, b) => a + b, 0) || 1;
+  const bars = sc.opts.map((o, i) => `<div class="stat"><div class="row between"><span><b>${'ABCD'[i]}</b> ${esc(o.t.replace(/\{B\}/g, 'baby'))}</span><b>${counts[i]}</b></div><div class="bar"><div style="width:${100 * counts[i] / tot}%;background:${sc.k === 'quiz' && o.ok ? '#5A6DFF' : '#E2669A'}"></div></div></div>`).join('');
+  const optsSel = CHECKINS.map(c => `<option value="${c.id}" ${c.id === sc.id ? 'selected' : ''}>${esc(c.d.slice(5))} • ${esc(c.mod)}</option>`).join('');
+  view(`<header class="top"><div><b>Teacher dashboard</b><div class="small">${babies.filter(b => b.state && b.state.name).length} of ${babies.length} babies born • ${fmtDay(today)}</div></div><button class="link light" id="rf">Refresh</button></header>
+  <div class="wrap wide"><h2>How the class answered</h2><div class="card"><select id="scs">${optsSel}</select><p class="qtext small">${esc(sc.q.replace(/\{B\}/g, 'the baby'))}</p>${bars}</div>
+  <h2>Every baby</h2><div class="scroll"><table><tr><th>Student</th><th>Baby</th><th>Check-ins</th><th>Trust</th><th>Lang.</th><th>Style</th><th>Last saved</th></tr>${rows}</table></div>
+  <div class="row gap"><button class="btn ghost" id="csv">Download CSV</button><button class="btn ghost" id="pins">Hide PINs</button></div></div>`);
+  $('#rf').onclick = () => teacher(); $('#scs').onchange = e => { params.set('sc', e.target.value); teacher(); };
+  $('#pins').onclick = () => document.querySelectorAll('.pin').forEach(p => p.classList.toggle('hide'));
+  $('#csv').onclick = () => { const head = ['student', 'pin', 'baby', 'temperament', 'gene', 'checkins_done', 'style', 'warmth', 'demands', ...STATS.map(s => s[0]), ...CHECKINS.map(c => c.id)];
+    const lines = [head.join(',')].concat(babies.map(b => { const s = b.state || {}, st = s.stats || {}, d = s.done || {}; return [b.student_id, b.pin, s.name || '', s.temp || '', s.gene || '', Object.keys(d).length, sty(s), s.warmth ?? '', s.demand ?? '', ...STATS.map(x => st[x[0]] ?? ''), ...CHECKINS.map(c => d[c.id] ? 'ABCD'[d[c.id].i] : '')].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','); }));
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' })); a.download = 'sock_babies.csv'; a.click(); };
+}
+
+// ---------- boot
+async function boot() {
+  if (location.hash === '#teacher') return teacher();
+  const s = store.get('sb_sess');
+  if (s && s.id && s.pin) { sess = s; try { S = (await rpc('student_load', { p_id: s.id, p_pin: s.pin })) || {}; return start(); } catch (x) { const b = store.get('sb_backup_' + s.id); if (b) { S = b; saveMsg = 'Offline: showing your last copy on this phone.'; return start(); } } }
+  showLogin();
+}
+window.addEventListener('hashchange', boot);
+boot();
+
+</script></body></html>
